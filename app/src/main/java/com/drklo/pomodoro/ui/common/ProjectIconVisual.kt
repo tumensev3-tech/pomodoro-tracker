@@ -1,6 +1,57 @@
 package com.drklo.pomodoro.ui.common
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.DirectionsBike
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.FamilyRestroom
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Flight
+import androidx.compose.material.icons.rounded.Grass
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocalCafe
+import androidx.compose.material.icons.rounded.LocalLaundryService
+import androidx.compose.material.icons.rounded.LunchDining
+import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Paid
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.RestaurantMenu
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Yard
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.drklo.pomodoro.R
 import com.drklo.pomodoro.data.model.ProjectIcon
 
@@ -88,3 +139,72 @@ fun ProjectIcon.symbol(): String = SYMBOLS.getValue(this)
 
 @StringRes
 fun ProjectIcon.labelRes(): Int = LABELS.getValue(this)
+
+/** A single visual vocabulary for the picker, activity list, timer and phase-end dialog. */
+internal data class ActivityIconStyle(val image: ImageVector, val color: Color)
+
+internal fun ProjectIcon.activityStyle(): ActivityIconStyle = when (this) {
+    ProjectIcon.NONE -> ActivityIconStyle(Icons.Rounded.Remove, Color(0xFF64748B))
+    ProjectIcon.COMPUTER -> ActivityIconStyle(Icons.Rounded.Computer, Color(0xFF2563EB))
+    ProjectIcon.BOOK -> ActivityIconStyle(Icons.Rounded.MenuBook, Color(0xFF7C3AED))
+    ProjectIcon.STUDY -> ActivityIconStyle(Icons.Rounded.School, Color(0xFF2563EB))
+    ProjectIcon.COOKING -> ActivityIconStyle(Icons.Rounded.Restaurant, Color(0xFFD97706))
+    ProjectIcon.HOME -> ActivityIconStyle(Icons.Rounded.Home, Color(0xFF0891B2))
+    ProjectIcon.CAR -> ActivityIconStyle(Icons.Rounded.DirectionsCar, Color(0xFFDC2626))
+    ProjectIcon.TOOLS -> ActivityIconStyle(Icons.Rounded.Build, Color(0xFF2563EB))
+    ProjectIcon.FITNESS -> ActivityIconStyle(Icons.Rounded.FitnessCenter, Color(0xFF0F766E))
+    ProjectIcon.WALK -> ActivityIconStyle(Icons.Rounded.DirectionsWalk, Color(0xFF0D9488))
+    ProjectIcon.MUSIC -> ActivityIconStyle(Icons.Rounded.MusicNote, Color(0xFF7C3AED))
+    ProjectIcon.SHOPPING -> ActivityIconStyle(Icons.Rounded.ShoppingCart, Color(0xFFD97706))
+    ProjectIcon.COFFEE -> ActivityIconStyle(Icons.Rounded.LocalCafe, Color(0xFFA16207))
+    ProjectIcon.CREATIVE -> ActivityIconStyle(Icons.Rounded.Palette, Color(0xFFDB2777))
+    ProjectIcon.PHONE -> ActivityIconStyle(Icons.Rounded.Smartphone, Color(0xFF2563EB))
+    ProjectIcon.MEETING -> ActivityIconStyle(Icons.Rounded.Groups, Color(0xFF4F46E5))
+    ProjectIcon.WRITING -> ActivityIconStyle(Icons.Rounded.Edit, Color(0xFF7C3AED))
+    ProjectIcon.EMAIL -> ActivityIconStyle(Icons.Rounded.Email, Color(0xFF0284C7))
+    ProjectIcon.DOCUMENTS -> ActivityIconStyle(Icons.Rounded.Description, Color(0xFF2563EB))
+    ProjectIcon.MONEY -> ActivityIconStyle(Icons.Rounded.Paid, Color(0xFF15803D))
+    ProjectIcon.FAMILY -> ActivityIconStyle(Icons.Rounded.FamilyRestroom, Color(0xFFDB2777))
+    ProjectIcon.CHILDREN -> ActivityIconStyle(Icons.Rounded.ChildCare, Color(0xFFD97706))
+    ProjectIcon.CLEANING -> ActivityIconStyle(Icons.Rounded.CleaningServices, Color(0xFF0891B2))
+    ProjectIcon.LAUNDRY -> ActivityIconStyle(Icons.Rounded.LocalLaundryService, Color(0xFF0284C7))
+    ProjectIcon.DISHES -> ActivityIconStyle(Icons.Rounded.RestaurantMenu, Color(0xFFD97706))
+    ProjectIcon.GARDEN -> ActivityIconStyle(Icons.Rounded.Yard, Color(0xFF15803D))
+    ProjectIcon.FOOD -> ActivityIconStyle(Icons.Rounded.LunchDining, Color(0xFFEA580C))
+    ProjectIcon.HEALTH -> ActivityIconStyle(Icons.Rounded.Favorite, Color(0xFFE11D48))
+    ProjectIcon.MEDICINE -> ActivityIconStyle(Icons.Rounded.Medication, Color(0xFFDC2626))
+    ProjectIcon.SLEEP -> ActivityIconStyle(Icons.Rounded.Bedtime, Color(0xFF4F46E5))
+    ProjectIcon.GAME -> ActivityIconStyle(Icons.Rounded.SportsEsports, Color(0xFF7C3AED))
+    ProjectIcon.TV -> ActivityIconStyle(Icons.Rounded.Tv, Color(0xFF2563EB))
+    ProjectIcon.PHOTO -> ActivityIconStyle(Icons.Rounded.PhotoCamera, Color(0xFFDB2777))
+    ProjectIcon.TRAVEL -> ActivityIconStyle(Icons.Rounded.Flight, Color(0xFF0284C7))
+    ProjectIcon.PET -> ActivityIconStyle(Icons.Rounded.Pets, Color(0xFFA16207))
+    ProjectIcon.BICYCLE -> ActivityIconStyle(Icons.Rounded.DirectionsBike, Color(0xFF0D9488))
+    ProjectIcon.PLANTS -> ActivityIconStyle(Icons.Rounded.Grass, Color(0xFF15803D))
+}
+
+/**
+ * The tint and soft background are independent of the project's timer color. This keeps the glyph
+ * legible against light and dark themes and against all user-selected timer colors.
+ */
+@Composable
+fun ActivityIcon(
+    icon: ProjectIcon,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    announce: Boolean = false
+) {
+    val style = icon.activityStyle()
+    val softBackground = androidx.compose.ui.graphics.lerp(Color.White, style.color, 0.10f)
+    Box(
+        modifier = modifier.size(size).background(softBackground, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = style.image,
+            contentDescription = if (announce) stringResource(icon.labelRes()) else null,
+            tint = style.color,
+            modifier = Modifier.size(size * 0.62f)
+        )
+    }
+}

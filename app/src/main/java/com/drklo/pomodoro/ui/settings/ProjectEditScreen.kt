@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -43,7 +45,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.drklo.pomodoro.R
@@ -54,7 +56,7 @@ import com.drklo.pomodoro.ui.ViewModelFactories
 import com.drklo.pomodoro.ui.common.ConfirmDeleteProjectDialog
 import com.drklo.pomodoro.ui.common.Stepper
 import com.drklo.pomodoro.ui.common.labelRes
-import com.drklo.pomodoro.ui.common.symbol
+import com.drklo.pomodoro.ui.common.ActivityIcon
 
 private val ColorPalette = listOf(
     // Bright / saturated
@@ -261,7 +263,7 @@ private fun ProjectIconRow(selected: ProjectIcon, onPick: (ProjectIcon) -> Unit)
     androidx.compose.foundation.layout.FlowRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().selectableGroup()
     ) {
         ProjectIcon.entries.forEach { icon ->
             val selectedIcon = icon == selected
@@ -282,12 +284,13 @@ private fun ProjectIconRow(selected: ProjectIcon, onPick: (ProjectIcon) -> Unit)
                             Modifier
                         }
                     )
-                    .clickable { onPick(icon) }
+                    .selectable(
+                        selected = selectedIcon,
+                        role = Role.RadioButton,
+                        onClick = { onPick(icon) }
+                    )
             ) {
-                Text(
-                    text = icon.symbol(),
-                    fontSize = 24.sp
-                )
+                ActivityIcon(icon = icon, size = 38.dp, announce = true)
             }
         }
     }

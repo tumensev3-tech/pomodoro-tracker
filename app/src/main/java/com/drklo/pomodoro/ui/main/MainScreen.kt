@@ -68,7 +68,7 @@ import com.drklo.pomodoro.data.model.TimerStatus
 import com.drklo.pomodoro.timer.TimerState
 import com.drklo.pomodoro.timer.formatMmSs
 import com.drklo.pomodoro.ui.ViewModelFactories
-import com.drklo.pomodoro.ui.common.symbol
+import com.drklo.pomodoro.ui.common.ActivityIcon
 import com.drklo.pomodoro.ui.main.components.Fanfare
 import com.drklo.pomodoro.ui.main.components.PausedBookmark
 import com.drklo.pomodoro.ui.main.components.SessionBullets
@@ -365,19 +365,16 @@ private fun PhaseEndDecisionDialog(
     )
     val activityName = state.project?.name.orEmpty()
     val activityIcon = state.project?.icon
-    val phaseEmoji = when {
-        finishedWork && activityIcon != null && activityIcon != ProjectIcon.NONE -> activityIcon.symbol()
-        finishedWork -> "💼"
-        else -> "☕"
+    val phaseIcon = when {
+        finishedWork && activityIcon != null && activityIcon != ProjectIcon.NONE -> activityIcon
+        finishedWork -> ProjectIcon.COMPUTER
+        else -> ProjectIcon.COFFEE
     }
 
     AlertDialog(
         onDismissRequest = { /* A phase-end decision is required. */ },
         icon = {
-            Text(
-                text = phaseEmoji,
-                fontSize = 56.sp
-            )
+            ActivityIcon(icon = phaseIcon, size = 68.dp)
         },
         title = {
             Text(
@@ -583,9 +580,9 @@ private fun ProjectPickerRow(
             fontSize = 18.sp
         )
         if (project.icon != ProjectIcon.NONE) {
-            Text(
-                text = project.icon.symbol(),
-                fontSize = 22.sp,
+            ActivityIcon(
+                icon = project.icon,
+                size = 32.dp,
                 modifier = Modifier.padding(start = 10.dp)
             )
         }
@@ -827,9 +824,9 @@ private fun ProjectDetails(
         }
     ) {
         if (project.icon != ProjectIcon.NONE) {
-            Text(
-                text = project.icon.symbol(),
-                fontSize = if (compact) 20.sp else 26.sp
+            ActivityIcon(
+                icon = project.icon,
+                size = if (compact) 26.dp else 34.dp
             )
             Spacer(Modifier.padding(horizontal = 3.dp))
         }
