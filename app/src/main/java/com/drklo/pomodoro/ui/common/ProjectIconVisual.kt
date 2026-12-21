@@ -12,9 +12,9 @@ import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.DirectionsBike
+import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.FamilyRestroom
@@ -28,7 +28,7 @@ import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.LocalLaundryService
 import androidx.compose.material.icons.rounded.LunchDining
 import androidx.compose.material.icons.rounded.Medication
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Paid
 import androidx.compose.material.icons.rounded.Palette
@@ -146,14 +146,14 @@ internal data class ActivityIconStyle(val image: ImageVector, val color: Color)
 internal fun ProjectIcon.activityStyle(): ActivityIconStyle = when (this) {
     ProjectIcon.NONE -> ActivityIconStyle(Icons.Rounded.Remove, Color(0xFF64748B))
     ProjectIcon.COMPUTER -> ActivityIconStyle(Icons.Rounded.Computer, Color(0xFF2563EB))
-    ProjectIcon.BOOK -> ActivityIconStyle(Icons.Rounded.MenuBook, Color(0xFF7C3AED))
+    ProjectIcon.BOOK -> ActivityIconStyle(Icons.AutoMirrored.Rounded.MenuBook, Color(0xFF7C3AED))
     ProjectIcon.STUDY -> ActivityIconStyle(Icons.Rounded.School, Color(0xFF2563EB))
     ProjectIcon.COOKING -> ActivityIconStyle(Icons.Rounded.Restaurant, Color(0xFFD97706))
     ProjectIcon.HOME -> ActivityIconStyle(Icons.Rounded.Home, Color(0xFF0891B2))
     ProjectIcon.CAR -> ActivityIconStyle(Icons.Rounded.DirectionsCar, Color(0xFFDC2626))
     ProjectIcon.TOOLS -> ActivityIconStyle(Icons.Rounded.Build, Color(0xFF2563EB))
     ProjectIcon.FITNESS -> ActivityIconStyle(Icons.Rounded.FitnessCenter, Color(0xFF0F766E))
-    ProjectIcon.WALK -> ActivityIconStyle(Icons.Rounded.DirectionsWalk, Color(0xFF0D9488))
+    ProjectIcon.WALK -> ActivityIconStyle(Icons.AutoMirrored.Rounded.DirectionsWalk, Color(0xFF0D9488))
     ProjectIcon.MUSIC -> ActivityIconStyle(Icons.Rounded.MusicNote, Color(0xFF7C3AED))
     ProjectIcon.SHOPPING -> ActivityIconStyle(Icons.Rounded.ShoppingCart, Color(0xFFD97706))
     ProjectIcon.COFFEE -> ActivityIconStyle(Icons.Rounded.LocalCafe, Color(0xFFA16207))
@@ -179,7 +179,7 @@ internal fun ProjectIcon.activityStyle(): ActivityIconStyle = when (this) {
     ProjectIcon.PHOTO -> ActivityIconStyle(Icons.Rounded.PhotoCamera, Color(0xFFDB2777))
     ProjectIcon.TRAVEL -> ActivityIconStyle(Icons.Rounded.Flight, Color(0xFF0284C7))
     ProjectIcon.PET -> ActivityIconStyle(Icons.Rounded.Pets, Color(0xFFA16207))
-    ProjectIcon.BICYCLE -> ActivityIconStyle(Icons.Rounded.DirectionsBike, Color(0xFF0D9488))
+    ProjectIcon.BICYCLE -> ActivityIconStyle(Icons.AutoMirrored.Rounded.DirectionsBike, Color(0xFF0D9488))
     ProjectIcon.PLANTS -> ActivityIconStyle(Icons.Rounded.Grass, Color(0xFF15803D))
 }
 
