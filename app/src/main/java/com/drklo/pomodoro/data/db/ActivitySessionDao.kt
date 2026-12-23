@@ -1,6 +1,8 @@
 package com.drklo.pomodoro.data.db
 
 import androidx.room.Dao
+import androidx.room.Update
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
@@ -10,6 +12,15 @@ interface ActivitySessionDao {
 
     @Insert
     suspend fun insert(entry: ActivitySessionEntity)
+
+    @Update
+    suspend fun update(entry: ActivitySessionEntity)
+
+    @Delete
+    suspend fun delete(entry: ActivitySessionEntity)
+
+    @Query("SELECT * FROM activity_session ORDER BY startEpochMs ASC")
+    suspend fun getAll(): List<ActivitySessionEntity>
 
     @Query("SELECT * FROM activity_session ORDER BY startEpochMs ASC")
     fun observeAll(): Flow<List<ActivitySessionEntity>>

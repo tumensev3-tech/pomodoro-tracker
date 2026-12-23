@@ -116,7 +116,7 @@ class ProjectBackupTest {
 
     @Test
     fun aFileFromANewerAppIsRefusedByName() = runTest {
-        val text = write(record()).replace("\"schemaVersion\": 1", "\"schemaVersion\": 99")
+        val text = write(record()).replace("\"schemaVersion\": 2", "\"schemaVersion\": 99")
 
         assertRefused(Failure.UNSUPPORTED_VERSION) { read(text) }
     }

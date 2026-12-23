@@ -201,6 +201,7 @@ fun ReportsScreen(
                             stat(stringResource(R.string.stat_today), formatFocus(todaySeconds, hLabel, mLabel)),
                             stat(stringResource(R.string.stat_week), formatFocus(weekSeconds, hLabel, mLabel))
                         )
+                        HistoryCard(viewModel = viewModel, today = today, projects = projects)
                         ActivityTimeCard(
                             totals = activityTotals,
                             hLabel = hLabel,

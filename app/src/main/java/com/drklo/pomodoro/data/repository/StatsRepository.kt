@@ -2,6 +2,7 @@ package com.drklo.pomodoro.data.repository
 
 import androidx.room.withTransaction
 import com.drklo.pomodoro.data.db.AppDatabase
+import com.drklo.pomodoro.data.db.ActivitySessionEntity
 import com.drklo.pomodoro.data.db.DayStatDao
 import com.drklo.pomodoro.data.db.PomodoroLogDao
 import com.drklo.pomodoro.data.db.PomodoroLogEntity
@@ -43,6 +44,14 @@ class StatsRepository(private val db: AppDatabase) : PomodoroStats {
                     dayKey = dayKey
                 )
             )
+        }
+    }
+
+    override suspend fun recordCompletedActivity(entry: ActivitySessionEntity, sessions: ActivitySessionStore?) {
+        db.withTransaction {
+            if (sessions != null) db.activitySessionDao().insert(entry)
+            recordCompletedPomodoro(requireNotNull(entry.projectId), entry.dayKey, entry.startEpochMs,
+                entry.endEpochMs, entry.durationSeconds)
         }
     }
 

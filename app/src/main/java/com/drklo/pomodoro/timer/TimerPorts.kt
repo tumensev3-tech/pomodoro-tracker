@@ -1,5 +1,8 @@
 package com.drklo.pomodoro.timer
 
+import com.drklo.pomodoro.data.db.ActivitySessionEntity
+import com.drklo.pomodoro.data.repository.ActivitySessionKind
+import com.drklo.pomodoro.data.repository.ActivitySessionStore
 import com.drklo.pomodoro.data.model.GlobalSettings
 import com.drklo.pomodoro.data.model.VibrationPattern
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +30,14 @@ interface PomodoroStats {
         endEpochMs: Long,
         durationSeconds: Int
     )
+
+    /** Stores a completed focus interval and its actual-time counterpart. */
+    suspend fun recordCompletedActivity(entry: ActivitySessionEntity, sessions: ActivitySessionStore?) {
+        val projectId = requireNotNull(entry.projectId)
+        sessions?.record(entry.name, ActivitySessionKind.WORK, projectId, entry.startEpochMs,
+            entry.endEpochMs, entry.durationSeconds, entry.dayKey)
+        recordCompletedPomodoro(projectId, entry.dayKey, entry.startEpochMs, entry.endEpochMs, entry.durationSeconds)
+    }
 }
 
 /** Sound and vibration at phase boundaries. */

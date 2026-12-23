@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.drklo.pomodoro.data.db.AppDatabase
 import com.drklo.pomodoro.data.repository.ActivitySessionRepository
 import com.drklo.pomodoro.data.repository.BackupRepository
+import com.drklo.pomodoro.data.repository.HistoryRepository
 import com.drklo.pomodoro.data.repository.ProjectRepository
 import com.drklo.pomodoro.data.repository.ProjectUsageRepository
 import com.drklo.pomodoro.data.repository.SettingsRepository
@@ -40,6 +41,7 @@ class AppContainer(context: Context) {
         ActivitySessionRepository(database)
     }
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(context.applicationContext) }
+    val historyRepository: HistoryRepository by lazy { HistoryRepository(database) }
     val backupRepository: BackupRepository by lazy { BackupRepository(database, settingsRepository) }
 
     private val timerEffects: TimerEffects by lazy { TimerEffects(context.applicationContext) }

@@ -24,6 +24,7 @@ class BackupRepository(
     private val projects = db.projectDao()
     private val dayStats = db.dayStatDao()
     private val log = db.pomodoroLogDao()
+    private val activities = db.activitySessionDao()
 
     /**
      * Writes every project and the last [ProjectBackup.HISTORY_DAYS] of its history to [out].
@@ -38,7 +39,17 @@ class BackupRepository(
     suspend fun export(out: Writer, nowMs: Long, today: LocalDate, appVersion: String): Int {
         val from = today.minusDays(ProjectBackup.HISTORY_DAYS)
         val fromKey = from.toString()
-        val all = projects.getAll()
+        val (records, activityRows) = db.withTransaction {
+            val all = projects.getAll()
+            val indices = all.mapIndexed { index, project -> project.id to index.toLong() }.toMap()
+            val records = all.map { project ->
+                ProjectBackup.Record(project, dayStats.since(project.id, fromKey), log.since(project.id, fromKey))
+            }
+            val rows = activities.getAll().filter { it.dayKey >= fromKey }.map { row ->
+                row.copy(projectId = row.projectId?.let { indices[it] })
+            }
+            records to rows
+        }
 
         val settings = settingsRepository?.settings?.first() ?: GlobalSettings()
         ProjectBackup.Sink(out).use { sink ->
@@ -49,18 +60,10 @@ class BackupRepository(
                 appVersion = appVersion,
                 settings = settings
             )
-            all.forEach { project ->
-                sink.project(
-                    ProjectBackup.Record(
-                        project = project,
-                        dayStats = dayStats.since(project.id, fromKey),
-                        log = log.since(project.id, fromKey)
-                    )
-                )
-            }
-            sink.end()
+            records.forEach { sink.project(it) }
+            sink.end(activityRows)
         }
-        return all.size
+        return records.size
     }
 
     /**
@@ -85,13 +88,33 @@ class BackupRepository(
         val header = ProjectBackup.read(source) { record -> staged += record }
 
         db.withTransaction {
+            // Old backups did not carry actual activity history. Preserve it locally, but never
+            // let old numeric project IDs accidentally reference a newly restored project.
+            val oldNames = projects.getAll().associate { it.id to it.name }
+            val retained = if (header.activitySessions == null) activities.getAll() else emptyList()
+            activities.deleteAll()
             log.deleteAll()
             dayStats.deleteAll()
             projects.deleteAll()
-            staged.forEach { record ->
+            val newIds = staged.map { record ->
                 val newId = projects.insert(record.project.copy(id = 0))
                 dayStats.insertAll(record.dayStats.map { it.copy(projectId = newId) })
                 log.insertAll(record.log.map { it.copy(id = 0, projectId = newId) })
+                newId
+            }
+            val saved = header.activitySessions
+            if (saved != null) {
+                saved.forEach { row ->
+                    activities.insert(row.copy(id = 0, projectId = row.projectId?.let { newIds[it.toInt()] }))
+                }
+            } else {
+                val newByName = staged.mapIndexed { index, record -> record.project.name to newIds[index] }
+                    .groupBy({ it.first }, { it.second })
+                retained.forEach { row ->
+                    val oldName = row.projectId?.let { oldNames[it] }
+                    val newId = oldName?.let { newByName[it]?.singleOrNull() }
+                    activities.insert(row.copy(id = 0, projectId = newId))
+                }
             }
         }
         header.settings?.let { restored -> settingsRepository?.replaceAll(restored) }

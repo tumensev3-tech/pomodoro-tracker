@@ -26,9 +26,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Test icon mapping
+      - name: Test history, backup, timer and icons
         if: github.ref_name == 'focuslot-v1.1'
-        run: ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ActivityIconStyleTest'
+        run: ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ActivityIconStyleTest' --tests '*HistoryRepositoryTest' --tests '*ProjectBackupTest' --tests '*BackupRoundTripTest' --tests '*TimerEngineTest'
 
       - name: Restore release signing key
         shell: bash

@@ -4,6 +4,8 @@ import android.util.JsonReader
 import android.util.JsonToken
 import android.util.JsonWriter
 import android.util.MalformedJsonException
+import com.drklo.pomodoro.data.db.ActivitySessionEntity
+import com.drklo.pomodoro.data.repository.ActivitySessionKind
 import com.drklo.pomodoro.data.db.DayStatEntity
 import com.drklo.pomodoro.data.db.PomodoroLogEntity
 import com.drklo.pomodoro.data.db.ProjectEntity
@@ -38,7 +40,7 @@ import java.time.format.DateTimeParseException
 object ProjectBackup {
 
     /** Bumped when the shape changes in a way an older reader could not survive. */
-    const val SCHEMA_VERSION = 1
+    const val SCHEMA_VERSION = 2
 
     /** How far back history travels. Older projects still travel; their old history does not. */
     const val HISTORY_DAYS = 365L
@@ -50,6 +52,7 @@ object ProjectBackup {
     private const val FIELD_HISTORY_FROM = "historyFrom"
     private const val FIELD_SETTINGS = "settings"
     private const val FIELD_PROJECTS = "projects"
+    private const val FIELD_ACTIVITY = "activitySessions"
 
     /** Why a file was refused. Each maps to a sentence the user can act on. */
     enum class Failure {
@@ -74,7 +77,8 @@ object ProjectBackup {
         val exportedAtMs: Long,
         val appVersion: String?,
         val historyFrom: String?,
-        val settings: GlobalSettings?
+        val settings: GlobalSettings?,
+        val activitySessions: List<ActivitySessionEntity>? = null
     )
 
     /**
@@ -168,7 +172,21 @@ object ProjectBackup {
             json.endObject()
         }
 
-        fun end() {
+        /** Project IDs here are zero-based project indices, not database row IDs. */
+        fun end(activitySessions: List<ActivitySessionEntity> = emptyList()) {
+            json.endArray()
+            json.name(FIELD_ACTIVITY).beginArray()
+            activitySessions.forEach { row ->
+                json.beginObject()
+                json.name("name").value(row.name)
+                json.name("kind").value(row.kind)
+                json.name("projectIndex").value(row.projectId)
+                json.name("start").value(row.startEpochMs)
+                json.name("end").value(row.endEpochMs)
+                json.name("durationSeconds").value(row.durationSeconds.toLong())
+                json.name("dayKey").value(row.dayKey)
+                json.endObject()
+            }
             json.endArray()
             json.endObject()
         }
@@ -215,6 +233,12 @@ object ProjectBackup {
                     FIELD_HISTORY_FROM -> header = header.orMalformed().copy(historyFrom = json.nextString(field))
                     FIELD_SETTINGS -> header = header.orMalformed().copy(settings = json.readSettings())
 
+                    FIELD_ACTIVITY -> {
+                        val entries = mutableListOf<ActivitySessionEntity>()
+                        json.readArray { entries += json.readActivityEntry() }
+                        header = header.orMalformed().copy(activitySessions = entries)
+                    }
+
                     FIELD_PROJECTS -> {
                         // The version is checked first because it is written first. A file that
                         // reaches its projects without one is not this format.
@@ -232,12 +256,18 @@ object ProjectBackup {
         if (projectCount == 0) {
             throw BackupException(Failure.NO_PROJECTS, "the file describes no projects")
         }
+        if (complete.schemaVersion >= 2 && complete.activitySessions == null) {
+            throw BackupException(Failure.MALFORMED, "missing activity history")
+        }
+        if (complete.activitySessions.orEmpty().any { row ->
+                row.projectId?.let { it !in 0L until projectCount.toLong() } == true
+            }) throw BackupException(Failure.INVALID_VALUE, "activity points to an unknown project")
         return complete
     }
 
     private fun JsonReader.readSupportedVersion(field: String): Int {
         val version = nextInt(field)
-        if (version != SCHEMA_VERSION) {
+        if (version !in 1..SCHEMA_VERSION) {
             throw BackupException(
                 Failure.UNSUPPORTED_VERSION,
                 "schemaVersion $version, this build reads $SCHEMA_VERSION"
@@ -450,6 +480,42 @@ object ProjectBackup {
             durationSeconds = duration,
             dayKey = key
         )
+    }
+
+    private fun JsonReader.readActivityEntry(): ActivitySessionEntity {
+        var name: String? = null
+        var kind: String? = null
+        var index: Long? = null
+        var start = -1L
+        var end = -1L
+        var duration = -1
+        var dayKey: String? = null
+        expect(JsonToken.BEGIN_OBJECT) { beginObject() }
+        while (hasNext()) {
+            when (val field = nextName()) {
+                "name" -> name = nextString(field)
+                "kind" -> kind = nextString(field)
+                "projectIndex" -> index = if (peek() == JsonToken.NULL) {
+                    nextNull()
+                    null
+                } else nextLong(field)
+                "start" -> start = nextLong(field)
+                "end" -> end = nextLong(field)
+                "durationSeconds" -> duration = nextInt(field)
+                "dayKey" -> dayKey = nextString(field)
+                else -> skipValue()
+            }
+        }
+        endObject()
+        val key = dayKey.validDayKey()
+        val label = name.required("activity without a name")
+        val type = kind.required("activity without a type")
+        if (start < 0 || end < start || duration <= 0 ||
+            ActivitySessionKind.entries.none { it.name == type } || label.isBlank()) {
+            throw BackupException(Failure.INVALID_VALUE, "invalid activity on $key")
+        }
+        return ActivitySessionEntity(name = label, kind = type, projectId = index,
+            startEpochMs = start, endEpochMs = end, durationSeconds = duration, dayKey = key)
     }
 
     /** Day keys are ISO dates and are compared as strings all over the reports, so shape matters. */

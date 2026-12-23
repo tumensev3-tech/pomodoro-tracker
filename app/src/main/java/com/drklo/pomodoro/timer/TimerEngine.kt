@@ -2,6 +2,7 @@ package com.drklo.pomodoro.timer
 
 import android.util.Log
 import com.drklo.pomodoro.data.LogicalDay
+import com.drklo.pomodoro.data.db.ActivitySessionEntity
 import com.drklo.pomodoro.data.model.GlobalSettings
 import com.drklo.pomodoro.data.model.Phase
 import com.drklo.pomodoro.data.model.Project
@@ -354,13 +355,15 @@ class TimerEngine(
             finished
         }
 
-        persistActivitySession(
-            phase = finished.phase,
-            project = project,
-            dayKey = dayKey,
-            durationSeconds = finished.totalSeconds,
-            endEpochMs = endEpochMs
-        )
+        if (finished.phase != Phase.POMODORO) {
+            persistActivitySession(
+                phase = finished.phase,
+                project = project,
+                dayKey = dayKey,
+                durationSeconds = finished.totalSeconds,
+                endEpochMs = endEpochMs
+            )
+        }
 
         val next = if (finished.phase == Phase.POMODORO) {
             afterPomodoro(normalized, project, dayKey, endEpochMs)
@@ -446,13 +449,15 @@ class TimerEngine(
             finished
         }
 
-        persistActivitySession(
-            phase = finished.phase,
-            project = project,
-            dayKey = dayKey,
-            durationSeconds = finished.totalSeconds,
-            endEpochMs = endEpochMs
-        )
+        if (finished.phase != Phase.POMODORO) {
+            persistActivitySession(
+                phase = finished.phase,
+                project = project,
+                dayKey = dayKey,
+                durationSeconds = finished.totalSeconds,
+                endEpochMs = endEpochMs
+            )
+        }
 
         val completed = if (finished.phase == Phase.POMODORO) {
             afterPomodoro(normalized, project, dayKey, endEpochMs)
@@ -673,13 +678,31 @@ class TimerEngine(
     ) {
         val start = endEpochMs - durationSeconds * MILLIS_PER_SECOND
         launchStats("record a completed pomodoro") {
-            stats.recordCompletedPomodoro(project.id, dayKey, start, endEpochMs, durationSeconds)
+            stats.recordCompletedActivity(
+                ActivitySessionEntity(
+                    name = project.name,
+                    kind = ActivitySessionKind.WORK.name,
+                    projectId = project.id,
+                    startEpochMs = start,
+                    endEpochMs = endEpochMs,
+                    durationSeconds = durationSeconds,
+                    dayKey = dayKey
+                ),
+                activitySessions
+            )
         }
     }
 
     private fun clearPendingPhaseEnd() {
         pendingEndDayKey = null
         pendingEndWallClockMs = null
+    }
+
+    /** History edits change today’s counter, but not the phase or long-break cycle. */
+    fun refreshHistoryCount(): Unit = synchronized(lock) {
+        val s = _state.value
+        val project = s.project ?: return
+        if (s.status == TimerStatus.IDLE && !s.awaitingDecision) refreshCompletedToday(project)
     }
 
     private fun refreshCompletedToday(project: Project) {

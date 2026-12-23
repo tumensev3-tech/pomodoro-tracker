@@ -1,6 +1,8 @@
 package com.drklo.pomodoro.data.db
 
 import androidx.room.Dao
+import androidx.room.Update
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +15,15 @@ interface PomodoroLogDao {
 
     @Insert
     suspend fun insertAll(entries: List<PomodoroLogEntity>)
+
+    @Update
+    suspend fun update(entry: PomodoroLogEntity)
+
+    @Delete
+    suspend fun delete(entry: PomodoroLogEntity)
+
+    @Query("SELECT * FROM pomodoro_log ORDER BY endEpochMs ASC")
+    suspend fun getAll(): List<PomodoroLogEntity>
 
     @Query("SELECT * FROM pomodoro_log ORDER BY endEpochMs ASC")
     fun observeAll(): Flow<List<PomodoroLogEntity>>

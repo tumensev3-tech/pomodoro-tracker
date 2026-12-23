@@ -43,7 +43,14 @@ object ViewModelFactories {
                 projectStore = app.container.projectRepository,
                 statsRepository = app.container.statsRepository,
                 activitySessionRepository = app.container.activitySessionRepository,
-                settingsSource = app.container.settingsRepository
+                settingsSource = app.container.settingsRepository,
+                historyRepository = app.container.historyRepository,
+                timerIsBusy = {
+                    app.container.timerEngine.state.value.status != TimerStatus.IDLE ||
+                        app.container.timerEngine.state.value.awaitingDecision ||
+                        app.container.freeTimerEngine.state.value.running
+                },
+                onHistoryChanged = app.container.timerEngine::refreshHistoryCount
             )
         }
     }
